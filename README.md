@@ -1,5 +1,9 @@
 # Erdős Problem #872 Part (i) Disproof in Lean 4 (`v1.0.0`)
 
+[![Verify Lean 4](https://github.com/sntntHb/erdos-872-lean4/actions/workflows/verify.yml/badge.svg)](https://github.com/sntntHb/erdos-872-lean4/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24775985.svg)](https://doi.org/10.5281/zenodo.24775985)
+[![Concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24775984.svg)](https://doi.org/10.5281/zenodo.24775984)
+
 Complete, independent, self-contained, Mathlib-only Lean 4 (`v4.33.1`) disproof of **Erdős Problem #872 Part (i)** (`¬ erdos_872.parts.i`), verified with **zero `sorry`**, **zero compiler warnings**, **zero `native_decide`**, and **only standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 > **Main Result:** Proves `L_o_n : ∀ ε > (0 : ℝ), ∀ᶠ n in Filter.atTop, (L n : ℝ) < ε * n`, and deduces both:

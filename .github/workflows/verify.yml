@@ -1,0 +1,123 @@
+name: Verify Lean 4 Proof & Axiom Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install elan & Lean toolchain
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Show Lean & Lake versions
+        run: |
+          lean --version
+          lake --version
+
+      - name: Static forbidden-token scan
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          src = pathlib.Path("Erdos872Solution.lean").read_text(encoding="utf-8")
+          def strip_comments_and_strings(text: str) -> str:
+              out, i, n, depth = [], 0, len(text), 0
+              while i < n:
+                  two = text[i:i+2]
+                  if depth:
+                      if two == "/-": depth += 1; i += 2; continue
+                      if two == "-/": depth -= 1; i += 2; continue
+                      out.append("\n" if text[i] == "\n" else " "); i += 1; continue
+                  if two == "/-": depth = 1; i += 2; continue
+                  if two == "--":
+                      j = text.find("\n", i)
+                      i = n if j < 0 else j
+                      continue
+                  if text[i] == '"':
+                      i += 1
+                      while i < n and text[i] != '"':
+                          i += 2 if text[i] == "\\" else 1
+                      i += 1; out.append('""'); continue
+                  out.append(text[i]); i += 1
+              return "".join(out)
+          code = strip_comments_and_strings(src)
+          for rx in [
+              r"(?<![\w.'])sorry(?![\w'])",
+              r"(?<![\w.'])admit(?![\w'])",
+              r"(?m)^[ \t]*(?:@\[[^\]]*\][ \t]*)?(?:(?:private|protected|noncomputable|unsafe|partial|scoped)[ \t]+)*axiom(?![\w'])",
+              r"(?<![\w.'])unsafe(?![\w'])",
+              r"(?<![\w.'])implemented_by(?![\w'])",
+              r"(?<![\w.'])extern(?![\w'])",
+              r"debug\.skipKernelTC",
+              r"(?m)^[ \t]*#exit(?![\w'])",
+              r"(?<![\w.'])native_decide(?![\w'])",
+          ]:
+              if re.search(rx, code):
+                  print(f"Forbidden pattern matched: {rx}", file=sys.stderr)
+                  sys.exit(1)
+          print("Static scan passed on Erdos872Solution.lean.")
+          PY
+
+      - name: Fetch Mathlib cache and build
+        run: |
+          lake exe cache get
+          lake build -j 1
+
+      - name: Run nonce-signed Lean.collectAxioms audit
+        run: |
+          python3 - <<'PY'
+          import re, secrets, subprocess, sys
+          nonce = secrets.token_hex(16)
+          script = f"""
+          import Lean
+          import Erdos872Solution
+
+          open Lean Elab Command in
+          #eval show CommandElabM Unit from do
+            let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+            let targets : List Name := [``Erdos872Solution.L_o_n, ``Erdos872Solution.erdos_872_part_i_disproof, ``Erdos872Solution.erdos_872_part_ii_disproof]
+            let mut bad : Array String := #[]
+            for c in targets do
+              let axs ← _root_.Lean.collectAxioms c
+              for a in axs do
+                unless allowed.contains a do
+                  bad := bad.push s!"{{c}} uses {{a}}"
+            if bad.isEmpty then
+              IO.println s!"UNSOLVED_AXIOMS_OK {nonce}"
+            else
+              for b in bad do
+                IO.println s!"UNSOLVED_BAD_AXIOM {nonce} {{b}}"
+          """
+          proc = subprocess.run(["lake", "env", "lean", "--stdin"], input=script, capture_output=True, text=True, check=False)
+          out = (proc.stdout or "") + (proc.stderr or "")
+          print(out)
+          if proc.returncode != 0:
+              sys.exit(proc.returncode)
+          if re.search(rf"UNSOLVED_BAD_AXIOM {nonce}", out):
+              sys.exit(1)
+          if not re.search(rf"UNSOLVED_AXIOMS_OK {nonce}", out):
+              print("Missing signed axiom audit line", file=sys.stderr)
+              sys.exit(1)
+          PY
+
+      - name: Run independent Python verifier
+        run: python3 erdos_872_verify.py
