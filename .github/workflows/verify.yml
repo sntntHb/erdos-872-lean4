@@ -80,7 +80,7 @@ jobs:
       - name: Fetch Mathlib cache and build
         run: |
           lake exe cache get
-          lake build -j 1
+          lake build
 
       - name: Run nonce-signed Lean.collectAxioms audit
         run: |
