@@ -1,0 +1,27 @@
+{
+  "title": "Erdős Problem #872 Part (i) Disproof in Lean 4",
+  "description": "Independent, self-contained, Mathlib-only Lean 4 (v4.33.1) disproof of Erdős Problem #872 Part (i) (¬ erdos_872.parts.i, proved via L(n) = o(n)), with zero sorry, zero compiler warnings, and standard axioms only.",
+  "upload_type": "software",
+  "license": "MIT",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Takeyama, Keito"
+    }
+  ],
+  "keywords": [
+    "lean4",
+    "mathlib",
+    "erdos-872",
+    "primitive-sets",
+    "combinatorial-game-theory",
+    "formal-verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/sntntHb/erdos-872-lean4",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

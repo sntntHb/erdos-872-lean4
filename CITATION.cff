@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "Erdős Problem #872 Part (i) Disproof in Lean 4"
+message: "If you use this formalization, please cite it using these metadata."
+type: software
+authors:
+  - family-names: "Takeyama"
+    given-names: "Keito"
+version: "1.0.0"
+date-released: "2026-12-03"
+license: "MIT"
+repository-code: "https://github.com/sntntHb/erdos-872-lean4"
+keywords:
+  - "lean4"
+  - "mathlib"
+  - "erdos-872"
+  - "primitive-sets"
+  - "combinatorial-game-theory"
+  - "formal-verification"

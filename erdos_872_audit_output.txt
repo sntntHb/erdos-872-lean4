@@ -1,0 +1,9 @@
+=== 1. STATIC FORBIDDEN-TOKEN SCAN ===
+STATIC_SCAN_OK (0 forbidden tokens)
+
+=== 2. LAKE ENV LEAN -j 1 COMPILE (Erdos872Solution.lean) ===
+COMPILE_EXIT_CODE=0
+
+=== 3. AXIOM AUDIT (Lean.collectAxioms) ===
+AXIOMS_OK decls=437 allowed=[propext, Classical.choice, Quot.sound]
+AUDIT_EXIT_CODE=0
