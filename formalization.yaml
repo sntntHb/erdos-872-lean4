@@ -1,0 +1,106 @@
+version: "v0.4"
+
+project:
+  name: "Disproof of Erdos Problem #872 Parts (i) and (ii) via L(n) = o(n)"
+  description: >-
+    Independent, self-contained, Mathlib-only Lean 4 (v4.36.0) formalization
+    proving L(n) = o(n) (Erdos872Solution.L_o_n) and deducing the disproofs of
+    Erdos Problem #872 Parts (i) and (ii) (erdos_872_part_i_disproof and
+    erdos_872_part_ii_disproof, matching FormalConjectures/ErdosProblems/872.lean
+    verbatim). We explicitly acknowledge Om Buddhdev's independent July 2026 prior
+    claim on Problem #872.
+  authors:
+    - "Keito Takeyama"
+  license: "MIT"
+  responsible_maintainers:
+    - "Keito Takeyama"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.NT"
+  msc2020:
+    - "91A46"
+    - "11N25"
+    - "11A05"
+    - "05C57"
+
+sources:
+  - title: "Prior proof claim for Erdos Problem #872"
+    authors:
+      - "Om Buddhdev"
+    type: "web discussion"
+    location: "https://www.erdosproblems.com/872"
+    relationship: "independently-proves"
+    note: >-
+      Om Buddhdev announced a separate claim regarding Erdos Problem #872 in
+      July 2026; this combinatorial construction, Shortener strategy reduction,
+      and Lean 4 formalization were developed independently without reading
+      external proof files.
+  - title: "Erdos Problem #872"
+    type: "web discussion"
+    location: "https://www.erdosproblems.com/872"
+    relationship: "background"
+    contributors:
+      - name: "Thomas Bloom"
+        role: "editor"
+      - name: "Paul Erdos"
+        role: "problem-proposer"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures"
+    relationship: "adapts"
+    note: >-
+      Matches FormalConjectures/ErdosProblems/872.lean definitions and theorem
+      statements verbatim without importing formal-conjectures as a Lean dependency.
+
+status:
+  scope: >-
+    Proves L(n) = o(n) and disproves both Part (i) and Part (ii) of Erdos Problem #872
+    under the exact FormalConjectures minimax game specification.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google Antigravity"
+      tool_setup: "AI-assisted mathematical proof search, Lean 4 formalization, and verification scripts."
+      notes: "Checked with Lean 4 kernel, static forbidden-token scan, and Lean.collectAxioms."
+  notes: "Independent mathematical construction and Lean 4 formalization with AI assistance."
+
+fidelity:
+  divergences: "None known; definitions and theorem statements match FormalConjectures/ErdosProblems/872.lean verbatim."
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Keito Takeyama"
+  notes: "Verified via Lake build, Comparator, static scan, Lean.collectAxioms, and erdos_872_verify.py."
+
+alignment:
+  namespace: "Erdos872Solution"
+  statements:
+    - source: "L(n) = o(n)"
+      lean: "Erdos872Solution.L_o_n"
+      module: "Erdos872Solution"
+      status: "proved"
+      note: "Proves L(n) < eps * n eventually for every eps > 0."
+    - source: "FormalConjectures.ErdosProblems.erdos_872.parts.i (negation)"
+      lean: "Erdos872Solution.erdos_872_part_i_disproof"
+      module: "Erdos872Solution"
+      status: "proved"
+      note: "Exact negation of FormalConjectures erdos_872.parts.i."
+    - source: "FormalConjectures.ErdosProblems.erdos_872.parts.ii (negation)"
+      lean: "Erdos872Solution.erdos_872_part_ii_disproof"
+      module: "Erdos872Solution"
+      status: "proved"
+      note: "Exact negation of FormalConjectures erdos_872.parts.ii."
+
+acknowledgements: "Mathlib4, google-deepmind/formal-conjectures (for the problem statement), and AI assistance via Google Antigravity."

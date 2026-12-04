@@ -1,11 +1,13 @@
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Data.Nat.ChineseRemainder
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Nat.Log
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Data.Nat.Prime.Factorial
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Data.Nat.ChineseRemainder
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.Nat.Prime.Factorial
+public import Mathlib.Tactic
 
 /-!
 # Erdős Problem #872 Part (i) — Independent Disproof (`¬ erdos_872.parts.i`)
@@ -32,6 +34,8 @@ Part (i) by proving the stronger asymptotic result `L(n) = o(n)`:
    Chebyshev bound, and elementary CRT), each level covers all but `≤ η * n` elements of
    `{2, …, n}` with bounded cone multipliers, proving `L(n) = o(n)`.
 -/
+
+@[expose] public section
 
 open Filter
 
@@ -1549,7 +1553,7 @@ lemma exists_prod_one_sub_inv_prime_lt :
     (fun p hp => (Finset.mem_filter.mp hp).2)
   have h_geom : ∏ p ∈ primesUpTo M, (∑ e ∈ Finset.range (M + 1), (1 / (p : ℝ)) ^ e) ≤
       ∏ p ∈ primesUpTo M, (1 - 1 / (p : ℝ))⁻¹ := by
-    refine Finset.prod_le_prod (fun _ _ => Finset.sum_nonneg fun _ _ => by positivity) ?_
+    refine Finset.prod_le_prod₀ (fun _ _ => Finset.sum_nonneg fun _ _ => by positivity) ?_
     intro p hp
     have hp' := (Finset.mem_filter.mp hp).2
     have hlt1 : (1 / (p : ℝ)) < 1 := by
@@ -1643,7 +1647,7 @@ lemma sum_log_div_prime_le {M : ℕ} (hM : 1 ≤ M) :
   have hfac_le_pow : M.factorial ≤ M ^ M := by
     rw [hfac_eq M hM]
     calc ∏ x ∈ Finset.Icc 1 M, x
-        ≤ ∏ _ ∈ Finset.Icc 1 M, M := Finset.prod_le_prod' fun x hx => (Finset.mem_Icc.mp hx).2
+        ≤ ∏ _ ∈ Finset.Icc 1 M, M := Finset.prod_le_prod fun x hx => (Finset.mem_Icc.mp hx).2
       _ = M ^ M := by simp
   have hprod_le : ∏ p ∈ primesUpTo M, p ^ (M / p) ≤ M ^ M := le_trans hprod_le_fac hfac_le_pow
   have hprod_pos : (0 : ℝ) < ((∏ p ∈ primesUpTo M, p ^ (M / p) : ℕ) : ℝ) := by
@@ -1790,7 +1794,7 @@ lemma prod_one_sub_inv_prime_Ioc_ge {A : ℕ} (hA : 2 ≤ A) (s : ℕ) :
     have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp'.two_le
     exact one_sub_ge_exp_neg_two_mul (by positivity) (one_div_le_one_div_of_le (by norm_num) hp2)
   have hprod_ge : ∏ p ∈ S, Real.exp (-2 * (1 / (p : ℝ))) ≤ ∏ p ∈ S, (1 - 1 / (p : ℝ)) :=
-    Finset.prod_le_prod (fun _ _ => (Real.exp_pos _).le) hterm
+    Finset.prod_le_prod₀ (fun _ _ => (Real.exp_pos _).le) hterm
   rw [← Real.exp_sum] at hprod_ge
   have hsum_le : -8 * (s : ℝ) ≤ ∑ p ∈ S, (-2 * (1 / (p : ℝ))) := by
     rw [← Finset.mul_sum]
@@ -2124,7 +2128,7 @@ lemma sum_Icc_log_smoothPart_pow_le (M n k : ℕ) (hM : 2 ≤ M) (hn : 1 ≤ n) 
       intro y hy
       have h1 : ∏ q ∈ S.attach, (y.factorization q.1 : ℝ) ^ (c q.1) ≤
           ∏ q ∈ S.attach, ∑ e ∈ Finset.Icc 1 E, (if q.1 ^ e ∣ y then (e : ℝ) ^ (c q.1) else 0) :=
-        Finset.prod_le_prod (fun _ _ => by positivity) (fun q _ => hfac_bound y hy q.1 q.2)
+        Finset.prod_le_prod₀ (fun _ _ => by positivity) (fun q _ => hfac_bound y hy q.1 q.2)
       rw [Finset.prod_attach S (fun q => (y.factorization q : ℝ) ^ (c q))] at h1
       rw [Finset.prod_sum] at h1
       refine le_trans h1 (le_of_eq (Finset.sum_congr rfl fun g _ => ?_))
@@ -2244,7 +2248,7 @@ lemma sum_Icc_log_smoothPart_pow_le (M n k : ℕ) (hM : 2 ≤ M) (hn : 1 ≤ n) 
               exact mul_le_mul_of_nonneg_left hlog_le (by positivity)
       have hprod_le : ∏ q ∈ S, (∑ e ∈ Finset.Icc 1 E, (e : ℝ) ^ (c q) / (q : ℝ) ^ e) * (Real.log (q : ℝ)) ^ (c q) ≤
           ∏ q ∈ S, ((6 * (4 * k : ℝ) ^ k) * (Real.log (M : ℝ)) ^ (c q - 1) * (Real.log (q : ℝ) / (q : ℝ))) :=
-        Finset.prod_le_prod (fun q hq => mul_nonneg (Finset.sum_nonneg fun _ _ => by positivity)
+        Finset.prod_le_prod₀ (fun q hq => mul_nonneg (Finset.sum_nonneg fun _ _ => by positivity)
           (pow_nonneg (Real.log_nonneg (by exact_mod_cast (hP_prime q (hS_sub f hq)).one_lt.le)) _)) h1
       have hprod_split :
           ∏ q ∈ S, ((6 * (4 * k : ℝ) ^ k) * (Real.log (M : ℝ)) ^ (c q - 1) * (Real.log (q : ℝ) / (q : ℝ))) =
@@ -2724,7 +2728,7 @@ lemma exists_level1_blocks (η : ℝ) (hη : 0 < η) (K : ℕ) (hK : 2 ≤ K) :
       · exact Finset.prod_nonneg fun p hp => by
           have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (Finset.mem_filter.mp hp).2.two_le
           linarith [one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 2) hp2]
-      · refine Finset.prod_le_one (fun p hp => ?_) (fun p hp => ?_)
+      · refine Finset.prod_le_one₀ (fun p hp => ?_) (fun p hp => ?_)
         · have hp2 : (2 : ℝ) ≤ (p : ℝ) := by
             exact_mod_cast (Finset.mem_filter.mp (Finset.sdiff_subset hp)).2.two_le
           linarith [one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 2) hp2]
@@ -2794,7 +2798,7 @@ lemma exists_level1_blocks (η : ℝ) (hη : 0 < η) (K : ℕ) (hK : 2 ≤ K) :
       linarith
     calc ∏ j : Fin L, (1 - ((Q j).totient : ℝ) / (Q j : ℝ))
         ≤ ∏ _ : Fin L, Real.exp (-Real.exp (-8 * (s : ℝ))) := by
-          refine Finset.prod_le_prod (fun j _ => ?_) (fun j _ => hfactor j)
+          refine Finset.prod_le_prod₀ (fun j _ => ?_) (fun j _ => hfactor j)
           have htot_le : ((Q j).totient : ℝ) ≤ (Q j : ℝ) := by exact_mod_cast Nat.totient_le (Q j)
           have hQpos_r : (0 : ℝ) < (Q j : ℝ) := Nat.cast_pos.mpr (hQ_pos j)
           rw [sub_nonneg, div_le_one hQpos_r]
@@ -3706,5 +3710,6 @@ theorem erdos_872_part_ii_disproof :
 
 end
 end Erdos872Solution
+end
 
 

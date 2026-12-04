@@ -4,7 +4,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24775985.svg)](https://doi.org/10.5281/zenodo.24775985)
 [![Concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24775984.svg)](https://doi.org/10.5281/zenodo.24775984)
 
-Complete, independent, self-contained, Mathlib-only Lean 4 (`v4.33.1`) disproof of **Erdős Problem #872 Part (i)** (`¬ erdos_872.parts.i`), verified with **zero `sorry`**, **zero compiler warnings**, **zero `native_decide`**, and **only standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+Complete, independent, self-contained, Mathlib-only Lean 4 (`v4.36.0`) disproof of **Erdős Problem #872 Part (i)** (`¬ erdos_872.parts.i`), verified with **zero `sorry`**, **zero compiler warnings**, **zero `native_decide`**, and **only standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 > **Main Result:** Proves `L_o_n : ∀ ε > (0 : ℝ), ∀ᶠ n in Filter.atTop, (L n : ℝ) < ε * n`, and deduces both:
 > - `erdos_872_part_i_disproof : ¬ ∃ ε > (0 : ℝ), ∀ᶠ n in atTop, (L n : ℝ) ≥ ε * n` (`¬ erdos_872.parts.i`), and
@@ -107,16 +107,16 @@ Prior to formalization, [erdos_872_verify.py](erdos_872_verify.py) verified the 
 
 ## Repository Contents
 
-- `Erdos872Solution.lean` — Standalone Mathlib-only Lean 4 (`v4.33.1`) formalization (`3,710` lines, `437` audited declarations).
+- `Erdos872Solution.lean` — Standalone Mathlib-only Lean 4 (`v4.36.0`) formalization (`437` audited declarations).
 - `run_lean_audit_j1.py` — Single-threaded (`-j 1`) forbidden-token scanner, Lean compiler check, and `Lean.collectAxioms` auditor.
 - `erdos_872_audit_output.txt` — Recorded `-j 1` verification output for `Erdos872Solution.lean`.
 - `erdos_872_bridge_audit.txt` — Recorded `-j 1` verification output for the verbatim `FormalConjectures` specification bridge check.
 - `erdos_872_verify.py` — Small-`n` exhaustive adversarial game-tree & inequality verification script.
-- `lean-toolchain` — Pinned to `leanprover/lean4:v4.33.1`.
+- `lean-toolchain` — Pinned to `leanprover/lean4:v4.36.0`.
 
 ## Reproduce Locally
 
-Inside a Mathlib workspace pinned to `leanprover/lean4:v4.33.1` (such as `google-deepmind/formal-conjectures`):
+Inside a Mathlib workspace pinned to `leanprover/lean4:v4.36.0` (such as `google-deepmind/formal-conjectures`):
 
 ```bash
 lake env lean Erdos872Solution.lean

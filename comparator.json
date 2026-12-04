@@ -1,0 +1,11 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos872Solution.L_o_n",
+    "Erdos872Solution.erdos_872_part_i_disproof",
+    "Erdos872Solution.erdos_872_part_ii_disproof"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}
